@@ -10,7 +10,12 @@ const state = {
   gbpLiveAudit: null,
   schemaJson: '',
   oauthNotice: null,
-  videoPlan: null
+  videoPlan: null,
+  trendMode: 'research',
+  trendLang: 'german',
+  trendResearch: null,
+  trendRef: null,
+  trendAudio: null
 };
 
 const TAB_META = {
@@ -19,6 +24,7 @@ const TAB_META = {
   linkedin: ['LinkedIn Autonomous Strategist', 'Competitor radar, winning post-right-now generator, hot-take comments & safe company/personal publishing'],
   twitter: ['X / Twitter — @DreamzLanguageAcademy', 'Company account ONLY (personal X removed) with $0 1-Click Intent Launchers'],
   gbp: ['GBP SEO / GEO / AEO Lab', 'Dominate Model Town Rohtak Map Pack, Google AI Overviews, ChatGPT, and Perplexity citations'],
+  trends: ['Trend & Reference Reel Lab', 'Research viral Reels, reverse-engineer any reference video or trending audio, generate 3D + HD B-roll plans & copy-paste LinkedIn posts'],
   youtube: ['YouTube Long & Shorts', 'Scripts, hooks, chapters, SEO metadata, thumbnail prompts & replies for @DreamzLanguageAcademy'],
   inbox: ['Unified Reply Inbox', 'AI intent detection (HOT LEAD / QUESTION / PRAISE) and voice-matched replies across all channels'],
   settings: ['Free Stack & Live Connectors', 'DREAMZ NAP profile, local Ollama, free Groq/Gemini keys, and 1-Click Google OAuth']
@@ -621,6 +627,268 @@ function renderGbp() {
   `;
 }
 
+function renderTrends() {
+  const mode = state.trendMode || 'research';
+  const lang = state.trendLang || 'german';
+  const tr = state.trendResearch;
+  const rf = state.trendRef;
+  const au = state.trendAudio;
+
+  return `
+    <div class="stack">
+      <div class="card" style="border-color:rgba(250,204,21,0.35)">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">⚡ Trending Reel Research & Reverse-Engineering Engine</h2>
+            <p class="card-sub">3D kinetic glass overlays + real HD B-roll + exact beat-drop cut timing + non-Indian creator voice + silent phones/address outro + ready copy-paste LinkedIn posts.</p>
+          </div>
+          <div class="chips">
+            <button class="chip ${mode === 'research' ? 'active' : ''}" data-trendmode="research">🔥 Research Trends</button>
+            <button class="chip ${mode === 'reference' ? 'active' : ''}" data-trendmode="reference">🎥 Clone Reference Video</button>
+            <button class="chip ${mode === 'audio' ? 'active' : ''}" data-trendmode="audio">🎵 Build From Audio</button>
+          </div>
+        </div>
+
+        ${mode === 'research' ? `
+          <form id="form-trend-research">
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Target Course / Language</label>
+                <select id="tr-lang">${langOptions(lang)}</select>
+              </div>
+              <div class="form-row" style="display:flex;align-items:flex-end">
+                <button type="submit" class="btn btn-primary" style="width:100%">🔥 Research Latest Viral Reel Formats</button>
+              </div>
+            </div>
+          </form>
+        ` : mode === 'reference' ? `
+          <form id="form-trend-ref">
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Reference Reel / Short URL (optional)</label>
+                <input id="ref-url" placeholder="https://www.instagram.com/reel/... or YouTube Short URL" />
+              </div>
+              <div class="form-row">
+                <label>Target DREAMZ Language</label>
+                <select id="ref-lang">
+                  <option value="">Auto-detect from notes</option>
+                  ${langOptions(lang)}
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Describe the Reference Video (cuts, 3D graphics, text pops, pacing, hook, audio)</label>
+              <textarea id="ref-desc" placeholder="e.g. Fast 1.5s cuts, starts with a dark warning text card, 0.2s pause, white flash into Berlin city shots, 3D floating glass cards, yellow captions, bold beat drop"></textarea>
+            </div>
+            <div class="item-actions">
+              <button type="submit" class="btn btn-primary">🎥 Reverse-Engineer & Clone for DREAMZ</button>
+              <span class="meta-text">Have a local MP4? Run <code>npm run trend -- --lang=${esc(lang)} --ref=/path/to/video.mp4</code> for real ffmpeg scene-cut detection.</span>
+            </div>
+          </form>
+        ` : `
+          <form id="form-trend-audio">
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Trending Audio Name / Title</label>
+                <input id="au-name" required placeholder="e.g. Slowed cinematic phonk / dramatic piano beat drop" />
+              </div>
+              <div class="form-row">
+                <label>Target DREAMZ Language</label>
+                <select id="au-lang">${langOptions(lang)}</select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Audio Vibe / Energy (optional)</label>
+              <input id="au-vibe" placeholder="e.g. moody build-up, bold motivational bass drop, emotional glow-up" />
+            </div>
+            <button type="submit" class="btn btn-primary">🎵 Research Audio Use Cases & Edit Plan</button>
+          </form>
+        `}
+      </div>
+
+      ${mode === 'research' && tr ? `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">${esc(tr.languageName)} Viral Reel Blueprints (${(tr.trends || []).length})</h2>
+              <p class="card-sub">Every blueprint includes editing rhythm, audio sync, second-by-second timeline, and a copy-paste LinkedIn post.</p>
+            </div>
+            <div class="item-actions">
+              <span class="badge b-ok">${esc(tr.providerUsed)}</span>
+              <button class="btn btn-success btn-sm" data-action="copy-raw" data-text="${esc(tr.cliCommand)}">Copy 1-Line 3D Render Cmd</button>
+            </div>
+          </div>
+          <div class="stack">
+            ${(tr.trends || []).map((t) => `
+              <div class="item-card" style="border-color:rgba(99,102,241,0.35)">
+                <div class="item-top">
+                  <div class="chips">
+                    <span class="badge b-hot">Trend Score ${esc(t.trendScore || 95)}/100</span>
+                    <span class="badge b-gbp">${esc(t.visualStyle || '3D + Real HD B-roll')}</span>
+                    <span class="badge b-muted">~${esc(t.avgCutSeconds || 1.8)}s/cut</span>
+                  </div>
+                  <strong>${esc(t.formatName)}</strong>
+                </div>
+                <div class="callout"><strong>0–1.5s Hook:</strong> ${esc(t.hookLine || '')}</div>
+                <div class="grid-2">
+                  <div class="item-card">
+                    <strong>🎧 Audio & Beat-Drop Guide</strong>
+                    <div class="meta-text"><strong>Vibe:</strong> ${esc(t.audioGuide?.vibe || '')}</div>
+                    <div class="meta-text"><strong>BPM:</strong> ${esc(t.audioGuide?.bpm || 120)} • <strong>Drop at:</strong> ${esc(t.audioGuide?.beatDropAtSec || 2.5)}s</div>
+                    <div class="meta-text">${esc(t.audioGuide?.howToUse || '')}</div>
+                  </div>
+                  <div class="item-card">
+                    <strong>✂️ Editing & Graphics Blueprint</strong>
+                    <div class="meta-text">${esc(t.editingBlueprint || '')}</div>
+                    <div class="meta-text"><strong>Why it trends:</strong> ${esc(t.whyItHitsTrend || '')}</div>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Window</th><th>3D / Real-Life Visual</th><th>Text On Screen</th><th>Transition</th></tr></thead>
+                    <tbody>
+                      ${(t.timeline || []).map((row) => `
+                        <tr>
+                          <td style="white-space:nowrap;font-family:ui-monospace,monospace">${esc(row.window)}</td>
+                          <td>${esc(row.visual)}</td>
+                          <td><strong>${esc(row.textOnScreen)}</strong></td>
+                          <td><span class="badge b-muted">${esc(row.transition)}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                ${t.dreamzLinkedinPost ? `
+                  <div class="item-card" style="background:rgba(10,102,194,0.08);border-color:rgba(10,102,194,0.35)">
+                    <div class="item-top">
+                      <span class="badge b-linkedin">in LinkedIn Copy-Paste Post</span>
+                      <button class="btn btn-primary btn-sm" data-action="copy-raw" data-text="${esc(t.dreamzLinkedinPost)}">Copy LinkedIn Post</button>
+                    </div>
+                    <div class="pre-body">${esc(t.dreamzLinkedinPost)}</div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${mode === 'reference' && rf ? `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎬 ${esc(rf.cloneTitle || 'Reference-Cloned Blueprint')}</h2>
+              <p class="card-sub">${esc(rf.detectedStyle || '')} • ${esc(rf.pacingFormula || '')}</p>
+            </div>
+            <div class="item-actions">
+              <span class="badge b-ok">${esc(rf.providerUsed)}</span>
+              <button class="btn btn-success btn-sm" data-action="copy-raw" data-text="${esc(rf.cliCommand)}">Copy 1-Line Render Cmd</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div class="item-card">
+              <strong>🎧 Audio & SFX Match</strong>
+              <div class="meta-text"><strong>Vibe:</strong> ${esc(rf.audioRecommendation?.vibe || '')} (${esc(rf.audioRecommendation?.bpm || 122)} BPM)</div>
+              <div class="meta-text"><strong>Drop Cue:</strong> ${esc(rf.audioRecommendation?.dropCue || '')}</div>
+              <div class="meta-text"><strong>SFX:</strong> ${esc(rf.audioRecommendation?.sfxNotes || '')}</div>
+            </div>
+            <div class="item-card">
+              <div class="item-top">
+                <strong>📝 IG / YT Caption</strong>
+                <button class="btn btn-ghost btn-sm" data-action="copy-raw" data-text="${esc(rf.captionPost || '')}">Copy Caption</button>
+              </div>
+              <div class="pre-body" style="max-height:110px">${esc(rf.captionPost || '')}</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:14px">
+            <table>
+              <thead><tr><th>Window</th><th>Layer Type</th><th>Visual Action</th><th>Text On Screen</th><th>Narration</th><th>Transition</th></tr></thead>
+              <tbody>
+                ${(rf.shotByShot || []).map((s) => `
+                  <tr>
+                    <td style="white-space:nowrap;font-family:ui-monospace,monospace">${esc(s.window)}</td>
+                    <td><span class="badge b-gbp">${esc(s.visualType)}</span></td>
+                    <td>${esc(s.visualAction)}</td>
+                    <td><strong>${esc(s.textOnScreen)}</strong></td>
+                    <td class="meta-text">${esc(s.narration)}</td>
+                    <td><span class="badge b-muted">${esc(s.transitionOut)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${rf.linkedinCopyPaste ? `
+            <div class="item-card" style="background:rgba(10,102,194,0.08);border-color:rgba(10,102,194,0.35)">
+              <div class="item-top">
+                <span class="badge b-linkedin">in LinkedIn Copy-Paste Post</span>
+                <button class="btn btn-primary btn-sm" data-action="copy-raw" data-text="${esc(rf.linkedinCopyPaste)}">Copy LinkedIn Post</button>
+              </div>
+              <div class="pre-body">${esc(rf.linkedinCopyPaste)}</div>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${mode === 'audio' && au ? `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🎵 ${esc(au.audioName || 'Audio Blueprint')} — ${esc(au.languageName)}</h2>
+              <p class="card-sub">${esc(au.bestVisualStyle || '')} • ~${esc(au.bpmEstimate || 120)} BPM</p>
+            </div>
+            <div class="item-actions">
+              <span class="badge b-ok">${esc(au.providerUsed)}</span>
+              <button class="btn btn-success btn-sm" data-action="copy-raw" data-text="${esc(au.cliCommand)}">Copy 1-Line Render Cmd</button>
+            </div>
+          </div>
+          <div class="callout" style="margin-bottom:12px"><strong>DREAMZ Concept:</strong> ${esc(au.dreamzConcept || '')}</div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div class="item-card">
+              <strong>Where This Audio Goes Viral</strong>
+              ${(au.typicalUseCases || []).map((u) => `<div class="check-row"><span class="check-ok">✓</span><span>${esc(u)}</span></div>`).join('')}
+            </div>
+            <div class="item-card">
+              <strong>Beat-Drop & Legal Attach Guide</strong>
+              <div class="meta-text">${esc(au.beatDropGuide || '')}</div>
+              <div class="callout callout-warn" style="margin-top:8px">${esc(au.howToAttachLegally || 'Attach the trending audio inside Instagram Reels / YouTube Shorts app (voiceover 100%, audio 10–15%).')}</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:14px">
+            <table>
+              <thead><tr><th>Window</th><th>Audio Cue</th><th>Visual</th><th>Text On Screen</th><th>Transition</th></tr></thead>
+              <tbody>
+                ${(au.timeline || []).map((row) => `
+                  <tr>
+                    <td style="white-space:nowrap;font-family:ui-monospace,monospace">${esc(row.window)}</td>
+                    <td><span class="badge b-hot">${esc(row.audioCue)}</span></td>
+                    <td>${esc(row.visual)}</td>
+                    <td><strong>${esc(row.textOnScreen)}</strong></td>
+                    <td><span class="badge b-muted">${esc(row.transition)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="grid-2">
+            ${au.captionPost ? `
+              <div class="item-card">
+                <div class="item-top"><strong>IG / YT Caption</strong><button class="btn btn-ghost btn-sm" data-action="copy-raw" data-text="${esc(au.captionPost)}">Copy Caption</button></div>
+                <div class="pre-body">${esc(au.captionPost)}</div>
+              </div>
+            ` : ''}
+            ${au.linkedinCopyPaste ? `
+              <div class="item-card" style="background:rgba(10,102,194,0.08);border-color:rgba(10,102,194,0.35)">
+                <div class="item-top"><span class="badge b-linkedin">in LinkedIn Copy-Paste Post</span><button class="btn btn-primary btn-sm" data-action="copy-raw" data-text="${esc(au.linkedinCopyPaste)}">Copy LinkedIn Post</button></div>
+                <div class="pre-body">${esc(au.linkedinCopyPaste)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
 function renderYouTube() {
   const all = state.data.contentQueue.filter((q) => q.platform.startsWith('youtube_'));
   const filtered = state.ytFilter === 'all' ? all : all.filter((q) => q.platform === state.ytFilter);
@@ -901,6 +1169,7 @@ function renderView() {
     linkedin: renderLinkedIn,
     twitter: renderTwitter,
     gbp: renderGbp,
+    trends: renderTrends,
     youtube: renderYouTube,
     inbox: renderInbox,
     settings: renderSettings
@@ -921,6 +1190,90 @@ function bindDynamicHandlers() {
   document.querySelectorAll('[data-ytfilter]').forEach((el) => {
     el.onclick = () => { state.ytFilter = el.dataset.ytfilter; renderView(); };
   });
+
+  document.querySelectorAll('[data-trendmode]').forEach((el) => {
+    el.onclick = () => { state.trendMode = el.dataset.trendmode; renderView(); };
+  });
+
+  const formTr = document.getElementById('form-trend-research');
+  if (formTr) {
+    formTr.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = formTr.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Researching viral Reels…';
+      try {
+        const languageId = document.getElementById('tr-lang').value;
+        state.trendLang = languageId;
+        state.trendResearch = await api('/api/trends/research', {
+          method: 'POST',
+          body: JSON.stringify({ languageId })
+        });
+        toast(`Found ${state.trendResearch.trends?.length || 0} viral formats via ${state.trendResearch.providerUsed}!`);
+        renderView();
+      } catch (err) {
+        toast(err.message, 'err');
+        btn.disabled = false;
+        btn.textContent = '🔥 Research Latest Viral Reel Formats';
+      }
+    };
+  }
+
+  const formRef = document.getElementById('form-trend-ref');
+  if (formRef) {
+    formRef.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = formRef.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Deconstructing reference…';
+      try {
+        const languageId = document.getElementById('ref-lang').value;
+        if (languageId) state.trendLang = languageId;
+        state.trendRef = await api('/api/trends/deconstruct', {
+          method: 'POST',
+          body: JSON.stringify({
+            referenceUrl: document.getElementById('ref-url').value,
+            referenceDescription: document.getElementById('ref-desc').value,
+            languageId
+          })
+        });
+        toast(`Cloned reference blueprint via ${state.trendRef.providerUsed}!`);
+        renderView();
+      } catch (err) {
+        toast(err.message, 'err');
+        btn.disabled = false;
+        btn.textContent = '🎥 Reverse-Engineer & Clone for DREAMZ';
+      }
+    };
+  }
+
+  const formAu = document.getElementById('form-trend-audio');
+  if (formAu) {
+    formAu.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = formAu.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing audio drop & use cases…';
+      try {
+        const languageId = document.getElementById('au-lang').value;
+        state.trendLang = languageId;
+        state.trendAudio = await api('/api/trends/audio', {
+          method: 'POST',
+          body: JSON.stringify({
+            audioName: document.getElementById('au-name').value,
+            audioVibe: document.getElementById('au-vibe').value,
+            languageId
+          })
+        });
+        toast(`Audio blueprint ready via ${state.trendAudio.providerUsed}!`);
+        renderView();
+      } catch (err) {
+        toast(err.message, 'err');
+        btn.disabled = false;
+        btn.textContent = '🎵 Research Audio Use Cases & Edit Plan';
+      }
+    };
+  }
 
   document.querySelectorAll('[data-action="copy-queue"]').forEach((el) => {
     el.onclick = () => {

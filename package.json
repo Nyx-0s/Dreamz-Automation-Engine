@@ -12,7 +12,9 @@
     "reel:german": "node scripts/render-german-reel.mjs",
     "agent": "node scripts/video-agent.mjs",
     "agent:upload": "node scripts/video-agent.mjs --upload",
-    "check": "node --check server.mjs && node --check api/index.mjs && node --check scripts/autopilot.mjs && node --check scripts/video-agent.mjs && node --check scripts/render-german-reel.mjs && node --check lib/reel-agent.mjs && node --check lib/video-studio.mjs && node --check lib/router.mjs && node --check lib/store.mjs && node --check lib/academy.mjs && node --check lib/ai-engine.mjs && node --check lib/seo-geo-aeo.mjs && node --check lib/connectors.mjs && node --check lib/scheduler.mjs && node --check data/seed.mjs"
+    "trend": "node scripts/trend-reel-agent.mjs",
+    "trend:plan": "node scripts/trend-reel-agent.mjs --plan-only",
+    "check": "node --check server.mjs && node --check api/index.mjs && node --check scripts/autopilot.mjs && node --check scripts/video-agent.mjs && node --check scripts/trend-reel-agent.mjs && node --check scripts/render-german-reel.mjs && node --check lib/trend-engine.mjs && node --check lib/reel-agent.mjs && node --check lib/video-studio.mjs && node --check lib/router.mjs && node --check lib/store.mjs && node --check lib/academy.mjs && node --check lib/ai-engine.mjs && node --check lib/seo-geo-aeo.mjs && node --check lib/connectors.mjs && node --check lib/scheduler.mjs && node --check data/seed.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
