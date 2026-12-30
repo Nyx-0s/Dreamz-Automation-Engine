@@ -179,7 +179,7 @@ function buildMasterHtml({ totalDur, words, scenes, logoUri, bgMap }) {
     display: inline-block; transform-origin: center center;
   }
   .cap-word.active {
-    color: #050811; background: #facc15; padding: 2px 18px 6px; border-radius: 14px;
+    color: #050811; background: #facc15; padding: 2px 16px 6px; margin: 0 10px; border-radius: 14px;
     text-shadow: none; box-shadow: 0 10px 30px rgba(250,204,21,0.55);
   }
   .progress-wrap {
