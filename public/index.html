@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DREAMZ Language Academy — $0 Automation Engine</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <div class="brand-title">DREAMZ Engine</div>
+          <div class="brand-sub">Model Town, Rohtak + Online • $0/mo</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="nav-btn active" data-tab="overview">
+          <span class="nav-icon">◈</span> Command Center
+        </button>
+        <button class="nav-btn" data-tab="studio">
+          <span class="nav-icon">✦</span> Content Studio
+        </button>
+        <button class="nav-btn" data-tab="linkedin">
+          <span class="nav-icon">in</span> LinkedIn Copilot
+        </button>
+        <button class="nav-btn" data-tab="twitter">
+          <span class="nav-icon">𝕏</span> X Dual-Voice
+        </button>
+        <button class="nav-btn" data-tab="gbp">
+          <span class="nav-icon">◎</span> GBP SEO / GEO / AEO
+        </button>
+        <button class="nav-btn" data-tab="youtube">
+          <span class="nav-icon">▶</span> YouTube Long & Shorts
+        </button>
+        <button class="nav-btn" data-tab="inbox">
+          <span class="nav-icon">✉</span> Reply Inbox
+          <span class="nav-badge" id="nav-inbox-badge">0</span>
+        </button>
+        <button class="nav-btn" data-tab="settings">
+          <span class="nav-icon">⚙</span> Free Stack & APIs
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="cost-pill">
+          <span class="dot-live"></span>
+          <span>Monthly Bill: <strong>$0.00</strong></span>
+        </div>
+        <div class="mode-pill" id="sidebar-mode-pill">Mode: Dry-Run (Safe)</div>
+        <div class="sidebar-courses">English • IELTS • PTE • German • French • Spanish • Japanese</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Command Center</h1>
+          <p id="page-subtitle">Unified automation for Dreamz Language Academy (Rohtak, Haryana & Live Online)</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-success" id="btn-auto-cycle">⚡ 1-Click Auto Cycle</button>
+          <button class="btn btn-ghost" id="btn-run-scheduler">Run Scheduler Tick</button>
+          <button class="btn btn-primary" id="btn-quick-generate">+ Generate 7-Asset Pack</button>
+        </div>
+      </header>
+
+      <section id="view-container" class="view-container">
+        <div class="loading-state">Loading Dreamz Automation Engine…</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
