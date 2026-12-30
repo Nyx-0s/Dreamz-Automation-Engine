@@ -69,7 +69,7 @@ async function main() {
       academy,
       outDir,
       filenameBase: `dreamz-${fmt}-${languageId}`,
-      voice: parseArg('voice', 'en-IN-PrabhatNeural')
+      voice: parseArg('voice', 'en-US-AndrewMultilingualNeural')
     });
     console.log(`   ✓ Rendered: ${rendered.filePath} (${rendered.durationSec}s, ${(rendered.sizeBytes / 1024 / 1024).toFixed(2)} MB, voice: ${rendered.voice})`);
 
