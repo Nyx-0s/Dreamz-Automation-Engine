@@ -9,7 +9,8 @@ const state = {
   ytFilter: 'all',
   gbpLiveAudit: null,
   schemaJson: '',
-  oauthNotice: null
+  oauthNotice: null,
+  videoPlan: null
 };
 
 const TAB_META = {
@@ -624,8 +625,60 @@ function renderYouTube() {
   const all = state.data.contentQueue.filter((q) => q.platform.startsWith('youtube_'));
   const filtered = state.ytFilter === 'all' ? all : all.filter((q) => q.platform === state.ytFilter);
   const ytComments = state.data.commentsInbox.filter((c) => c.platform === 'youtube');
+  const vp = state.videoPlan;
   return `
     <div class="stack">
+      <div class="card" style="border-color:rgba(250,204,21,0.35)">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🤖 Autonomous Video Reel Agent (Topic OR Language)</h2>
+            <p class="card-sub">Give it a <strong>language</strong> (auto-researches a viral angle!) OR any <strong>custom topic</strong> → plans a 10-beat 30fps Reel storyboard (real HD B-roll + transparent 112px DREAMZ logo + word-by-word captions + silent phones/address outro) + gives you the 1-line render command.</p>
+          </div>
+          ${vp ? `<span class="badge b-ok">${esc(vp.providerUsed)}</span>` : ''}
+        </div>
+        <form id="form-video-agent">
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Language (leave topic blank to auto-research)</label>
+              <select id="va-lang">
+                <option value="">Auto-detect from topic</option>
+                ${langOptions('german')}
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Custom Topic (optional)</label>
+              <input id="va-topic" placeholder="e.g. Why French beats IELTS for Canada PR" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">🎬 Research & Plan 10-Beat Reel</button>
+        </form>
+        ${vp ? `
+          <div class="stack" style="margin-top:16px">
+            <div class="item-card" style="border-color:rgba(16,185,129,0.45)">
+              <div class="item-top">
+                <div class="chips"><span class="badge b-youtube">${esc(vp.languageName)}</span><strong>${esc(vp.title)}</strong></div>
+                <button class="btn btn-success btn-sm" data-action="copy-raw" data-text="${esc(vp.cliCommand)}">Copy 1-Line Render Command</button>
+              </div>
+              <div class="meta-text"><strong>Hook psychology:</strong> ${esc(vp.hookReason || '')}</div>
+              <div class="code-box" style="max-height:92px">${esc(vp.cliCommand)}</div>
+              <div class="item-actions">
+                <button class="btn btn-ghost btn-sm" data-action="copy-raw" data-text="${esc(vp.cliUploadCommand)}">Copy Render + YouTube Auto-Upload Cmd</button>
+                <button class="btn btn-ghost btn-sm" data-action="copy-raw" data-text="${esc(vp.captionPost || '')}">Copy Post Caption</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              ${(vp.beats || []).map((b, i) => `
+                <div class="item-card">
+                  <div class="item-top"><span class="badge b-hot">Beat ${i + 1} • ${esc(b.visualType)}</span><span class="meta-text">${esc(b.photoHint)}</span></div>
+                  <strong>${esc(b.headline)}</strong>
+                  <div class="meta-text">🎙 ${esc(b.narration)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
@@ -1056,6 +1109,31 @@ function bindDynamicHandlers() {
       });
       toast('Winning LinkedIn post queued!');
       await refreshState();
+    };
+  }
+
+  const formVa = document.getElementById('form-video-agent');
+  if (formVa) {
+    formVa.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = formVa.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Researching & directing 10 beats…';
+      try {
+        state.videoPlan = await api('/api/video/plan', {
+          method: 'POST',
+          body: JSON.stringify({
+            languageId: document.getElementById('va-lang').value,
+            topic: document.getElementById('va-topic').value
+          })
+        });
+        toast(`10-beat ${state.videoPlan.languageName} Reel planned via ${state.videoPlan.providerUsed}!`);
+        renderView();
+      } catch (err) {
+        toast(err.message, 'err');
+        btn.disabled = false;
+        btn.textContent = '🎬 Research & Plan 10-Beat Reel';
+      }
     };
   }
 
