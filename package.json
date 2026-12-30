@@ -9,6 +9,7 @@
     "dev": "node --watch server.mjs",
     "autopilot": "node scripts/autopilot.mjs",
     "autopilot:upload": "node scripts/autopilot.mjs --upload",
+    "reel:german": "node scripts/render-german-reel.mjs",
     "check": "node --check server.mjs && node --check api/index.mjs && node --check scripts/autopilot.mjs && node --check lib/video-studio.mjs && node --check lib/router.mjs && node --check lib/store.mjs && node --check lib/academy.mjs && node --check lib/ai-engine.mjs && node --check lib/seo-geo-aeo.mjs && node --check lib/connectors.mjs && node --check lib/scheduler.mjs && node --check data/seed.mjs"
   },
   "engines": {
