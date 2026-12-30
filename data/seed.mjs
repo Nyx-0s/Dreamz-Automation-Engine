@@ -36,7 +36,6 @@ export function createSeedData() {
         linkedinAccessToken: '',
         linkedinPersonUrn: '',
         linkedinOrgUrn: '',
-        xPersonalAccessToken: '',
         xCompanyAccessToken: '',
         gbpAccessToken: '',
         gbpAccountId: '',
@@ -56,24 +55,13 @@ export function createSeedData() {
         intentUrl: null
       },
       {
-        id: 'cnt_x_1',
-        platform: 'x_personal',
-        languageId: 'english',
-        title: '[X Personal] Fluency vs Grammar myth',
-        body: `Hot take: Knowing 100 grammar rules and freezing in a job interview is worse than speaking simple, clear English with confidence.\n\nStop studying English silently like history.\nOpen your mouth. Get corrected. Repeat.\n\n— DREAMZ Language Academy`,
-        status: 'scheduled',
-        scheduledFor: inHours(5),
-        createdAt: hoursAgo(1),
-        intentUrl: buildXIntentUrl(`Hot take: Knowing 100 grammar rules and freezing in a job interview is worse than speaking simple, clear English with confidence.\n\nStop studying English silently like history.\nOpen your mouth. Get corrected. Repeat.\n\n— DREAMZ Language Academy`)
-      },
-      {
         id: 'cnt_xc_1',
         platform: 'x_company',
         languageId: 'german',
-        title: '[X Company] German A1→B2 roadmap tip',
+        title: '[X @DreamzLanguageAcademy] German A1→B2 roadmap tip',
         body: `Thinking about Germany (Study / Ausbildung / Tech)?\n\nDon't rush Goethe A1 in 3 weeks and hope B1 magically works.\nMaster articles (der/die/das) + speaking rhythm early.\n\nOffline in Rohtak + Live Online • DREAMZ Language Academy • 8519000086 #German`,
-        status: 'draft',
-        scheduledFor: inHours(8),
+        status: 'scheduled',
+        scheduledFor: inHours(5),
         createdAt: hoursAgo(4),
         intentUrl: buildXIntentUrl(`Thinking about Germany (Study / Ausbildung / Tech)?\n\nDon't rush Goethe A1 in 3 weeks and hope B1 magically works.\nMaster articles (der/die/das) + speaking rhythm early.\n\nOffline in Rohtak + Live Online • DREAMZ Language Academy • 8519000086 #German`)
       },

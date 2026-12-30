@@ -5,7 +5,7 @@ const state = {
   research: [],
   liVariants: [],
   liProvider: '',
-  xFilter: 'all',
+  liPlaybook: null,
   ytFilter: 'all',
   gbpLiveAudit: null,
   schemaJson: '',
@@ -14,20 +14,19 @@ const state = {
 
 const TAB_META = {
   overview: ['Command Center', 'Unified $0/month automation hub for DREAMZ Language Academy (Model Town, Rohtak & Live Online)'],
-  studio: ['Omnichannel Content Studio', 'Turn one topic into 7 platform-native assets across LinkedIn, X, GBP, and YouTube (Long + Shorts)'],
-  linkedin: ['LinkedIn Copilot', 'Personal & Company posting plus sharp contrarian industry comment drafting (safe, zero ban risk)'],
-  twitter: ['X / Twitter Dual-Voice', 'Separate Founder & Company voices with $0 1-Click Intent Launchers — no paid X API needed'],
+  studio: ['Omnichannel Content Studio', 'Turn one topic into 6 platform-native assets across LinkedIn, X (@DreamzLanguageAcademy), GBP, and YouTube'],
+  linkedin: ['LinkedIn Autonomous Strategist', 'Competitor radar, winning post-right-now generator, hot-take comments & safe company/personal publishing'],
+  twitter: ['X / Twitter — @DreamzLanguageAcademy', 'Company account ONLY (personal X removed) with $0 1-Click Intent Launchers'],
   gbp: ['GBP SEO / GEO / AEO Lab', 'Dominate Model Town Rohtak Map Pack, Google AI Overviews, ChatGPT, and Perplexity citations'],
   youtube: ['YouTube Long & Shorts', 'Scripts, hooks, chapters, SEO metadata, thumbnail prompts & replies for @DreamzLanguageAcademy'],
   inbox: ['Unified Reply Inbox', 'AI intent detection (HOT LEAD / QUESTION / PRAISE) and voice-matched replies across all channels'],
-  settings: ['Free Stack & Live Connectors', 'DREAMZ NAP profile, local Ollama (qwen2.5:7b), free Gemini/Groq keys, and 1-Click Google OAuth']
+  settings: ['Free Stack & Live Connectors', 'DREAMZ NAP profile, local Ollama, free Groq/Gemini keys, and 1-Click Google OAuth']
 };
 
 const PLATFORM_META = {
   linkedin_personal: { label: 'LI Personal', cls: 'b-linkedin' },
   linkedin_company: { label: 'LI Company', cls: 'b-linkedin' },
-  x_personal: { label: 'X Personal', cls: 'b-x' },
-  x_company: { label: 'X Company', cls: 'b-x' },
+  x_company: { label: 'X @DREAMZ', cls: 'b-x' },
   gbp: { label: 'GBP Local', cls: 'b-gbp' },
   youtube_long: { label: 'YT Long', cls: 'b-youtube' },
   youtube_short: { label: 'YT Short', cls: 'b-youtube' },
@@ -253,8 +252,8 @@ function renderStudio() {
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">1 Idea → 7 Platform-Native Assets</h2>
-            <p class="card-sub">Generates LinkedIn (Personal + Company), X (Personal + Thread + Company), GBP SEO/GEO/AEO, YouTube Long-Form & Shorts.</p>
+            <h2 class="card-title">1 Idea → 6 Platform-Native Assets</h2>
+            <p class="card-sub">Generates LinkedIn (Personal + Company), X (@DreamzLanguageAcademy), GBP SEO/GEO/AEO, YouTube Long-Form & Shorts.</p>
           </div>
           <span class="badge b-ok">AI: ${esc(state.data.aiStatus.activeProvider)} ($0)</span>
         </div>
@@ -278,7 +277,7 @@ function renderStudio() {
             </div>
           </div>
           <div class="item-actions">
-            <button type="submit" class="btn btn-primary">✦ Generate & Queue All 7 Assets</button>
+            <button type="submit" class="btn btn-primary">✦ Generate & Queue All 6 Assets</button>
             <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
               <input type="checkbox" id="pack-autoschedule" checked style="width:auto;" />
               Auto-schedule at optimal IST windows
@@ -323,10 +322,54 @@ function renderStudio() {
 function renderLinkedIn() {
   const targets = state.data.linkedinTargets || [];
   const liPosts = state.data.contentQueue.filter((q) => q.platform.startsWith('linkedin_'));
+  const pb = state.liPlaybook;
   return `
     <div class="stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">⚔ Competitor Radar & Winning Playbook</h2>
+            <p class="card-sub">Shows what competitors are doing, their weak spots, exact comment to drop, and the exact post DREAMZ should publish RIGHT NOW.</p>
+          </div>
+          <div class="item-actions">
+            <select id="li-playbook-lang" style="width:auto">${langOptions('ielts')}</select>
+            <button class="btn btn-primary btn-sm" id="btn-gen-playbook">${pb ? '↻ Refresh Playbook' : 'Generate Today’s Playbook'}</button>
+          </div>
+        </div>
+        ${pb ? `
+          <div class="stack">
+            <div class="item-card" style="border-color:rgba(16,185,129,0.45)">
+              <div class="item-top">
+                <div class="chips"><span class="badge b-ok">POST RIGHT NOW</span><strong>${esc(pb.postRightNow?.title || '')}</strong><span class="meta-text">${esc(pb.providerUsed || '')}</span></div>
+                <div class="item-actions">
+                  <button class="btn btn-ghost btn-sm" data-action="copy-raw" data-text="${esc(pb.postRightNow?.body || '')}">Copy Post</button>
+                  <button class="btn btn-success btn-sm" id="btn-queue-playbook-post">Queue for LinkedIn</button>
+                </div>
+              </div>
+              <div class="meta-text"><strong>Why now:</strong> ${esc(pb.postRightNow?.whyNow || '')}</div>
+              <div class="pre-body">${esc(pb.postRightNow?.body || '')}</div>
+            </div>
+            <div class="grid-2">
+              ${(pb.competitors || []).map((c) => `
+                <div class="item-card">
+                  <div class="item-top">
+                    <strong>${esc(c.name)}</strong>
+                    <a class="btn btn-ghost btn-sm" href="https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(c.searchQuery || c.name)}" target="_blank" rel="noopener">Find Posts ↗</a>
+                  </div>
+                  <div class="meta-text"><strong>What they do:</strong> ${esc(c.whatTheyDo)}</div>
+                  <div class="meta-text"><strong>Weak spot:</strong> ${esc(c.weakSpot)}</div>
+                  <div class="meta-text" style="color:#6ee7b7"><strong>DREAMZ Move:</strong> ${esc(c.dreamzMove)}</div>
+                  <div class="pre-body" style="max-height:140px">${esc(c.commentToDrop)}</div>
+                  <button class="btn btn-primary btn-sm" data-action="copy-raw" data-text="${esc(c.commentToDrop)}">Copy Attack Comment</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : '<div class="meta-text">Click <strong>Generate Today’s Playbook</strong> to scan competitor archetypes, generate winning counter-positioning, and draft the exact post to publish right now (powered by Groq / local Ollama / built-in).</div>'}
+      </div>
+
       <div class="callout">
-        <strong>Smart Founder Strategy (Zero Ban Risk):</strong> Instead of automated spam bots (which get LinkedIn accounts permanently restricted) or abusive attacks, this copilot writes <strong>sharp, contrarian, debate-sparking industry commentary</strong> targeting lazy myths & bold brand claims — ready to paste & post in 1 click.
+        <strong>Safe Autonomous LinkedIn Rule:</strong> Official LinkedIn API publishes posts automatically once <code>LINKEDIN_ACCESS_TOKEN</code> + URN are added in Settings. Outbound commenting on other companies stays 1-click so your real account never gets banned by LinkedIn anti-bot detection.
       </div>
 
       <div class="grid-2">
@@ -419,33 +462,24 @@ function renderLinkedIn() {
 }
 
 function renderTwitter() {
-  const all = state.data.contentQueue.filter((q) => q.platform.startsWith('x_'));
-  const filtered = state.xFilter === 'all' ? all : all.filter((q) => q.platform === state.xFilter);
+  const all = state.data.contentQueue.filter((q) => q.platform === 'x_company');
   return `
     <div class="stack">
       <div class="callout">
-        <strong>$0 X Hack (No Paid API Needed):</strong> Every tweet & reply gets a built-in <strong>1-Click X Intent Launcher</strong> that opens X pre-filled for either your <strong>Personal</strong> or <strong>Company</strong> account — 100% free forever, zero monthly API bills.
+        <strong>Company X Account Only — <code>@DreamzLanguageAcademy</code>:</strong> Personal X account has been removed everywhere. Use the free <strong>1-Click X Intent Launcher</strong> (zero paid API needed) — or add <code>X_COMPANY_ACCESS_TOKEN</code> in Settings if you later subscribe to X API.
+        <br/><a class="btn btn-ghost btn-sm" style="margin-top:6px" href="https://x.com/i/flow/signup" target="_blank" rel="noopener">Create @DreamzLanguageAcademy on X ↗</a>
       </div>
 
       <div class="card">
-        <div class="card-header"><h2 class="card-title">Quick Dual-Voice Composer</h2></div>
+        <div class="card-header"><h2 class="card-title">Quick Composer — @DreamzLanguageAcademy</h2></div>
         <form id="form-x-quick">
-          <div class="form-grid">
-            <div class="form-row">
-              <label>Account Voice</label>
-              <select id="xq-platform">
-                <option value="x_personal">Personal Founder (${esc(state.data.academy.founderHandle)})</option>
-                <option value="x_company">Company (${esc(state.data.academy.companyHandle)})</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>Course</label>
-              <select id="xq-lang">${langOptions('english')}</select>
-            </div>
+          <div class="form-row">
+            <label>Course</label>
+            <select id="xq-lang">${langOptions('english')}</select>
           </div>
           <div class="form-row">
             <label>Tweet Copy (≤ 280 chars)</label>
-            <textarea id="xq-body" maxlength="280" placeholder="Drop a sharp truth bomb, micro-lesson, or batch update…" required></textarea>
+            <textarea id="xq-body" maxlength="280" placeholder="Drop a sharp truth bomb, micro-lesson, or batch update for DREAMZ Language Academy…" required></textarea>
           </div>
           <button type="submit" class="btn btn-primary">Queue Tweet + Build Free Intent URL</button>
         </form>
@@ -453,14 +487,9 @@ function renderTwitter() {
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">X Publishing Queue (${filtered.length})</h2>
-          <div class="chips">
-            <button class="chip ${state.xFilter === 'all' ? 'active' : ''}" data-xfilter="all">All</button>
-            <button class="chip ${state.xFilter === 'x_personal' ? 'active' : ''}" data-xfilter="x_personal">Personal</button>
-            <button class="chip ${state.xFilter === 'x_company' ? 'active' : ''}" data-xfilter="x_company">Company</button>
-          </div>
+          <h2 class="card-title">Company X Queue (${all.length})</h2>
         </div>
-        <div class="stack">${filtered.map(renderQueueCard).join('') || '<div class="meta-text">No tweets in this filter.</div>'}</div>
+        <div class="stack">${all.map(renderQueueCard).join('') || '<div class="meta-text">No tweets queued yet.</div>'}</div>
       </div>
     </div>
   `;
@@ -794,7 +823,6 @@ function renderSettings() {
               <div class="form-row"><label>GBP Access Token</label><input name="gbpAccessToken" value="${esc(settings.connectors.gbpAccessToken)}" /></div>
               <div class="form-row"><label>GBP Account ID</label><input name="gbpAccountId" value="${esc(settings.connectors.gbpAccountId)}" /></div>
               <div class="form-row"><label>GBP Location ID</label><input name="gbpLocationId" value="${esc(settings.connectors.gbpLocationId)}" /></div>
-              <div class="form-row"><label>X Personal Token (optional)</label><input name="xPersonalAccessToken" value="${esc(settings.connectors.xPersonalAccessToken)}" /></div>
               <div class="form-row"><label>X Company Token (optional)</label><input name="xCompanyAccessToken" value="${esc(settings.connectors.xCompanyAccessToken)}" /></div>
             </div>
             <div class="item-actions">
@@ -912,13 +940,13 @@ function bindDynamicHandlers() {
             addToQueue: true
           })
         });
-        toast(`Created 7 platform assets via ${out.pack.providerUsed}!`);
+        toast(`Created 6 platform assets via ${out.pack.providerUsed}!`);
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✦ Generate & Queue All 7 Assets';
+        btn.textContent = '✦ Generate & Queue All 6 Assets';
       }
     };
   }
@@ -992,6 +1020,45 @@ function bindDynamicHandlers() {
     };
   });
 
+  const btnPlaybook = document.getElementById('btn-gen-playbook');
+  if (btnPlaybook) {
+    btnPlaybook.onclick = async () => {
+      btnPlaybook.disabled = true;
+      btnPlaybook.textContent = 'Analyzing Competitors…';
+      try {
+        const focus = document.getElementById('li-playbook-lang')?.value || 'ielts';
+        state.liPlaybook = await api('/api/linkedin/playbook', {
+          method: 'POST',
+          body: JSON.stringify({ focus })
+        });
+        toast(`Playbook ready via ${state.liPlaybook.providerUsed}!`);
+        renderView();
+      } catch (err) {
+        toast(err.message, 'err');
+        btnPlaybook.disabled = false;
+        btnPlaybook.textContent = 'Generate Today’s Playbook';
+      }
+    };
+  }
+
+  const btnQueuePb = document.getElementById('btn-queue-playbook-post');
+  if (btnQueuePb && state.liPlaybook?.postRightNow) {
+    btnQueuePb.onclick = async () => {
+      await api('/api/queue', {
+        method: 'POST',
+        body: JSON.stringify({
+          platform: 'linkedin_company',
+          languageId: document.getElementById('li-playbook-lang')?.value || 'ielts',
+          title: state.liPlaybook.postRightNow.title,
+          body: state.liPlaybook.postRightNow.body,
+          status: 'scheduled'
+        })
+      });
+      toast('Winning LinkedIn post queued!');
+      await refreshState();
+    };
+  }
+
   const formX = document.getElementById('form-x-quick');
   if (formX) {
     formX.onsubmit = async (e) => {
@@ -999,13 +1066,13 @@ function bindDynamicHandlers() {
       await api('/api/queue', {
         method: 'POST',
         body: JSON.stringify({
-          platform: document.getElementById('xq-platform').value,
+          platform: 'x_company',
           languageId: document.getElementById('xq-lang').value,
           body: document.getElementById('xq-body').value,
           status: 'scheduled'
         })
       });
-      toast('Tweet queued with free 1-Click X Intent URL!');
+      toast('Company tweet queued with free 1-Click X Intent URL!');
       await refreshState();
     };
   }
@@ -1147,7 +1214,6 @@ function bindDynamicHandlers() {
           gbpAccessToken: fd.get('gbpAccessToken'),
           gbpAccountId: fd.get('gbpAccountId'),
           gbpLocationId: fd.get('gbpLocationId'),
-          xPersonalAccessToken: fd.get('xPersonalAccessToken'),
           xCompanyAccessToken: fd.get('xCompanyAccessToken')
         }
       };

@@ -68,9 +68,10 @@ async function main() {
       storyboard,
       academy,
       outDir,
-      filenameBase: `dreamz-${fmt}-${languageId}`
+      filenameBase: `dreamz-${fmt}-${languageId}`,
+      voice: parseArg('voice', 'en-IN-PrabhatNeural')
     });
-    console.log(`   ✓ Rendered: ${rendered.filePath} (${rendered.durationSec}s, ${(rendered.sizeBytes / 1024 / 1024).toFixed(2)} MB)`);
+    console.log(`   ✓ Rendered: ${rendered.filePath} (${rendered.durationSec}s, ${(rendered.sizeBytes / 1024 / 1024).toFixed(2)} MB, voice: ${rendered.voice})`);
 
     let uploadResult = null;
     if (shouldUpload) {
@@ -98,8 +99,7 @@ async function main() {
     `## LinkedIn Personal\n${pack.linkedin_personal.body}`,
     `## LinkedIn Company\n${pack.linkedin_company.body}`,
     `## LinkedIn Hot-Take Comment\n${liComment.variants[0]?.text || ''}`,
-    `## X Personal\n${pack.x_personal.body}\n\nIntent URL: ${pack.x_personal.intentUrl}`,
-    `## X Company\n${pack.x_company.body}\n\nIntent URL: ${pack.x_company.intentUrl}`,
+    `## X Company (@DreamzLanguageAcademy)\n${pack.x_company.body}\n\nIntent URL: ${pack.x_company.intentUrl}`,
     `## Google Business Profile (SEO/GEO/AEO: ${pack.gbp.seoAudit?.score || 0}/100)\n${pack.gbp.body}`,
     `## YouTube Long-Form\n**Title:** ${pack.youtube_long.title}\n\n${pack.youtube_long.description}`,
     `## YouTube Short\n**Title:** ${pack.youtube_short.title}\n\n${pack.youtube_short.description}`,

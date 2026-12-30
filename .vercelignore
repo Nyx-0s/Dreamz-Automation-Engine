@@ -3,4 +3,6 @@ data/db.json.tmp
 .env
 .env.local
 node_modules
+.venv
+output
 .DS_Store
