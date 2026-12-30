@@ -5,6 +5,7 @@
 data/db.json
 data/db.json.tmp
 output/
+assets/broll/
 node_modules/
 .venv/
 .DS_Store
